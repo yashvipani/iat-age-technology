@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom Implicit Association Test (IAT) — Age and Technology</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1f2b;background:#f4f6fa}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;padding:24px}
+main{width:min(880px,100%);background:#fff;border-radius:16px;box-shadow:0 6px 30px #16203a14;padding:clamp(18px,4vw,34px)}
+h1,h2{line-height:1.25}
+h1{margin-top:0;font-size:clamp(1.45rem,4vw,2rem)}
+h2{font-size:1.25rem;margin-top:28px}
+p{line-height:1.55}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:#2b4472;color:#fff}
+button.secondary{background:#e8ecf4;color:#1a1f2b}
+.hidden{display:none!important}
+.center{text-align:center}
+.muted{color:#5b6475}
+.panel{background:#f2f5f9;border-radius:12px;padding:16px 18px;margin:14px 0}
+.keybox{display:flex;justify-content:space-between;gap:12px;margin:18px 0}
+.keybox>div{flex:1;background:#e8ecf4;border-radius:12px;padding:14px;text-align:center;min-height:92px}
+.key{font-weight:800;font-size:1.25rem;display:block}
+.cat{font-weight:700}
+#stimulus{font-size:clamp(1.8rem,7vw,3rem);font-weight:700;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center}
+#error{height:28px;color:#b42318;font-weight:700}
+.progress{height:8px;background:#e6eaf1;border-radius:99px;overflow:hidden;margin:16px 0}
+.progress>div{height:100%;background:#4868a6;width:0;transition:width .2s}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{padding:9px 10px;border-bottom:1px solid #e3e7ee;text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+small{color:#636d7e}
+.result{font-size:1.15rem;font-weight:700}
+canvas{width:100%;max-width:640px;height:260px}
+ul,ol{line-height:1.6}
+.taps{display:flex;gap:12px;margin-top:6px}
+.taps button{flex:1;background:#e8ecf4;color:#1a1f2b}
+.scroller{max-height:300px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+
+<section id="intro">
+<h1>Implicit Association Test (IAT): Age and Technology</h1>
+<p>This classroom demonstration follows the five-stage structure of Greenwald, McGhee, and Schwartz (1998). It was built for the Week 14 activity in Understanding of the Social Mind. The test records a response time and an accuracy score for every trial, and reports an IAT effect at the end.</p>
+
+<h2>Categories used in this test</h2>
+<div class="panel">
+<strong>Social category: age group</strong>
+<p>The target concepts are <strong>young people</strong> and <strong>older people</strong>. They are cued by words that name a person of one age group or the other, such as <em>teenager</em>, <em>adolescent</em>, <em>grandfather</em>, and <em>senior citizen</em>. Words are used rather than photographs so that the task does not depend on recognising particular public figures, who differ from country to country.</p>
+</div>
+<div class="panel">
+<strong>Attribute category: skill with technology</strong>
+<p>The attributes are <strong>handles technology well</strong> and <strong>struggles with technology</strong>. Each attribute word describes a person in the middle of using a phone, a computer, or an app: <em>app-fluent</em>, <em>self-taught</em>, and <em>one-tap</em> on one side, <em>mistypes</em>, <em>needs help</em>, and <em>stuck again</em> on the other.</p>
+</div>
+<div class="panel">
+<strong>The belief being tested</strong>
+<p>A common stereotype holds that young people pick up new technology easily while older people find it difficult. If that association is held implicitly, then sorting should be quicker when young people share a response key with the technology-confident words, and slower when older people share a key with those same words. The task compares speed and accuracy across the two pairings.</p>
+<p>This stereotype was chosen because it is held fairly widely across cultures and across generations, which makes an IAT effect likely to appear even in a short classroom version. <strong>The labels describe the words, not any real person.</strong> Plenty of older people are expert with technology and plenty of young people are not.</p>
+</div>
+<div class="panel">
+<strong>Educational note</strong>
+<p>This is a shortened demonstration for learning about reaction-time tasks. It is not a diagnostic tool, and one person's score should not be read as a measure of their prejudice, character, or behaviour.</p>
+</div>
+
+<h2>How to respond</h2>
+<p>Use the <strong>A</strong> key for the category shown on the left and the <strong>L</strong> key for the category shown on the right. Sort each item as quickly and as accurately as you can. On a phone or tablet, tap the two buttons below the item instead. If you answer incorrectly, a red X appears and you then press the correct key to move on.</p>
+<p>There are five stages and <strong>80 trials</strong> in total: 10 trials in each single-category stage, and 5 practice plus 20 scored trials in each combined stage. Press <strong>Space</strong> to move through the instruction screens.</p>
+
+<div class="panel">
+<strong>Stage order</strong>
+<p class="muted" style="margin-top:4px">The original study counterbalanced which combined task came first. Choose one before starting, so that order can be varied across participants.</p>
+<label style="display:block;margin:6px 0"><input type="radio" name="order" value="cong" checked> Young + technology-confident first</label>
+<label style="display:block;margin:6px 0"><input type="radio" name="order" value="incong"> Older + technology-confident first</label>
+</div>
+
+<button id="start">Begin</button>
+</section>
+
+<section id="task" class="hidden">
+<div class="muted" id="stageTitle"></div>
+<div class="progress"><div id="prog"></div></div>
+<div class="keybox">
+  <div id="leftBox"></div>
+  <div id="rightBox"></div>
+</div>
+<div class="center"><div id="stimulus">+</div><div id="error"></div></div>
+<div class="taps"><button id="tapL">A</button><button id="tapR">L</button></div>
+<p class="center muted"><small>Respond using A or L.</small></p>
+</section>
+
+<section id="stageDone" class="hidden center">
+<h2 id="stageDoneTitle">Stage complete</h2>
+<p id="stageDoneText"></p>
+<button id="continue">Continue</button>
+</section>
+
+<section id="results" class="hidden">
+<h1>Your Results</h1>
+<p>Only correct responses from the 20 scored trials in each combined stage are used in this simplified classroom score.</p>
+<div class="panel">
+<div id="means"></div>
+<p class="result" id="effect"></p>
+<p id="interpretation"></p>
+</div>
+<canvas id="chart" width="640" height="260"></canvas>
+
+<h2>Accuracy</h2>
+<div id="accuracy"></div>
+
+<h2>Recorded trials</h2>
+<p class="muted"><small>Every trial below was timed from the moment the item appeared until the first key was pressed.</small></p>
+<div class="scroller"><table>
+<thead><tr><th class="n">#</th><th>Stage</th><th>Item</th><th>Correct</th><th>Pressed</th><th class="n">RT (ms)</th></tr></thead>
+<tbody id="trialRows"></tbody>
+</table></div>
+<p><button id="showCsv" class="secondary">Show data as CSV</button></p>
+<textarea id="csv" class="hidden" readonly style="width:100%;height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;border:1px solid #dfe4ec;border-radius:8px;padding:10px"></textarea>
+
+<h2>What does this score mean?</h2>
+<ul>
+<li>The IAT compares response speed across two pairings of categories. A faster pairing can be consistent with a stronger relative association between those two categories.</li>
+<li>The result is relative. It does not measure an absolute attitude towards either age group.</li>
+<li>Reaction times are affected by many things besides associations, including hand dominance, attention, stage order, key mapping, and how fast someone is in general.</li>
+<li>Correlations between IAT scores and self-report measures of the same attitude are weak, often around 0.2, so the two kinds of measure should not be treated as interchangeable.</li>
+<li>IAT scores shift with the situation. Showing participants counterexamples before the task can reduce the effect, which raises the question of whether the task taps a stable attitude or the associations that happen to be active at that moment.</li>
+<li>This shortened version is not suitable for research or for individual diagnosis. The original study used more trials and counterbalanced stage order across participants.</li>
+</ul>
+
+<div class="panel"><strong>Discussion questions</strong>
+<ol>
+<li>Did the two combined stages feel equally easy, and when did you notice the difference?</li>
+<li>Does a slower response reflect a belief about older people, or only familiarity with a stereotype you have heard often?</li>
+<li>Would this test behave differently in a country where smartphone use among older adults is very high?</li>
+<li>What would need to change before this task could be used in an actual study?</li>
+</ol></div>
+
+<p class="muted"><small>No trial data is uploaded or transmitted. Everything stays in this browser session.</small></p>
+<button id="restart" class="secondary">Restart test</button>
+</section>
+
+</main>
+<script>
+const youngWords=["TEENAGER","ADOLESCENT","SCHOOLGIRL","TEENAGE BOY","YOUNG WOMAN","YOUNG MAN","SIXTEEN-YEAR-OLD","HIGH SCHOOLER","YOUTH","FIRST-YEAR STUDENT"];
+const oldWords=["GRANDFATHER","GRANDMOTHER","SENIOR CITIZEN","RETIREE","PENSIONER","ELDERLY WOMAN","ELDERLY MAN","SEVENTY-YEAR-OLD","GREAT-AUNT","OLD-AGE PENSIONER"];
+const goodTech=["APP-FLUENT","SELF-TAUGHT","ONE-TAP","SETS IT UP","SWIPES FAST","FIXES IT","NO MANUAL","JUST KNOWS"];
+const badTech=["MISTYPES","NEEDS HELP","STUCK AGAIN","CANNOT FIND IT","HANDS IT OVER","READS THE MANUAL","TAPS TWICE","ASKS AGAIN"];
+
+const LBL={young:"YOUNG PEOPLE",old:"OLDER PEOPLE",good:"GOOD WITH TECHNOLOGY",bad:"STRUGGLES WITH TECHNOLOGY"};
+const POOL={young:youngWords,old:oldWords,good:goodTech,bad:badTech};
+
+let stages=[],stageIndex=0,trials=[],trialIndex=0,allData=[],startTime=0,active=false,awaitFix=false,done=0,total=0;
+const $=id=>document.getElementById(id);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+function sample(arr,n){const out=[];while(out.length<n){out.push(...shuffle([...arr]));}return out.slice(0,n)}
+
+function buildStages(congFirst){
+  const first=congFirst?"cong":"incong", second=congFirst?"incong":"cong";
+  const comb=c=>c==="cong"
+    ? {left:["young","good"],right:["old","bad"]}
+    : {left:["old","good"],right:["young","bad"]};
+  const t1=congFirst?{left:["young"],right:["old"]}:{left:["old"],right:["young"]};
+  const t2=congFirst?{left:["old"],right:["young"]}:{left:["young"],right:["old"]};
+  const c1=comb(first), c2=comb(second);
+  return [
+    {title:"Stage 1 of 5 — sorting age words",...t1,n:10,cond:null,scored:false},
+    {title:"Stage 2 of 5 — sorting technology words",left:["good"],right:["bad"],n:10,cond:null,scored:false},
+    {title:"Stage 3 of 5 — combined task (practice)",...c1,n:5,cond:first,scored:false},
+    {title:"Stage 3 of 5 — combined task",...c1,n:20,cond:first,scored:true},
+    {title:"Stage 4 of 5 — age words, sides swapped",...t2,n:10,cond:null,scored:false},
+    {title:"Stage 5 of 5 — reversed combined task (practice)",...c2,n:5,cond:second,scored:false},
+    {title:"Stage 5 of 5 — reversed combined task",...c2,n:20,cond:second,scored:true}
+  ];
+}
+
+function boxHtml(keys,k){
+  const cats=keys.map(x=>'<span class="cat">'+LBL[x]+'</span>').join('<br><small>or</small><br>');
+  return '<span class="key">'+k+'</span>'+cats;
+}
+
+function buildTrials(s){
+  const half=Math.ceil(s.n/2), items=[];
+  s.left.forEach((k,i)=>{
+    const want=i===0?half-Math.floor(half/s.left.length)*(s.left.length-1):Math.floor(half/s.left.length);
+    sample(POOL[k],want).forEach(w=>items.push({stim:w,side:"left",cat:k}));
+  });
+  s.right.forEach((k,i)=>{
+    const rest=s.n-half, want=i===0?rest-Math.floor(rest/s.right.length)*(s.right.length-1):Math.floor(rest/s.right.length);
+    sample(POOL[k],want).forEach(w=>items.push({stim:w,side:"right",cat:k}));
+  });
+  const list=shuffle(items).slice(0,s.n);
+  for(let i=3;i<list.length;i++){
+    if(list[i].side===list[i-1].side&&list[i].side===list[i-2].side&&list[i].side===list[i-3].side){
+      for(let j=i+1;j<list.length;j++){
+        if(list[j].side!==list[i].side){const t=list[i];list[i]=list[j];list[j]=t;break}
+      }
+    }
+  }
+  return list;
+}
+
+function begin(){
+  const order=document.querySelector('input[name=order]:checked').value;
+  stages=buildStages(order==="cong");
+  total=stages.reduce((a,s)=>a+s.n,0);
+  done=0;allData=[];stageIndex=0;
+  $("intro").classList.add("hidden");
+  $("results").classList.add("hidden");
+  startStage();
+}
+
+function startStage(){
+  const s=stages[stageIndex];
+  trials=buildTrials(s);trialIndex=0;
+  $("task").classList.remove("hidden");
+  $("stageDone").classList.add("hidden");
+  $("stageTitle").textContent=s.title+(s.scored?"":" (practice)");
+  $("leftBox").innerHTML=boxHtml(s.left,"A");
+  $("rightBox").innerHTML=boxHtml(s.right,"L");
+  nextTrial();
+}
+
+function nextTrial(){
+  if(trialIndex>=trials.length){
+    stageIndex++;
+    if(stageIndex>=stages.length){finish();return}
+    $("task").classList.add("hidden");
+    $("stageDone").classList.remove("hidden");
+    $("stageDoneTitle").textContent="Stage complete";
+    $("stageDoneText").textContent="Next: "+stages[stageIndex].title.replace(/^Stage \d of 5 — /,"")+". Press Space or Continue when you are ready.";
+    return;
+  }
+  $("error").textContent="";
+  $("stimulus").textContent=trials[trialIndex].stim;
+  awaitFix=false;active=true;startTime=performance.now();
+}
+
+function respond(side){
+  if(!active)return;
+  const t=trials[trialIndex], s=stages[stageIndex];
+  const rt=Math.round(performance.now()-startTime);
+  const ok=side===t.side;
+  if(awaitFix){
+    if(ok){awaitFix=false;$("error").textContent="";done++;$("prog").style.width=(100*done/total)+"%";trialIndex++;nextTrial()}
+    return;
+  }
+  allData.push({n:allData.length+1,stage:s.title,cond:s.cond,scored:s.scored,stim:t.stim,
+    correct:t.side==="left"?"A":"L",pressed:side==="left"?"A":"L",ok:ok,rt:rt});
+  if(ok){done++;$("prog").style.width=(100*done/total)+"%";trialIndex++;nextTrial()}
+  else{$("error").textContent="X";awaitFix=true}
+}
+
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sd=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1||1))};
+
+function finish(){
+  $("task").classList.add("hidden");
+  $("stageDone").classList.add("hidden");
+  $("results").classList.remove("hidden");
+  window.scrollTo(0,0);
+
+  const scored=allData.filter(d=>d.scored&&d.rt<10000);
+  const cg=scored.filter(d=>d.cond==="cong"), ic=scored.filter(d=>d.cond==="incong");
+  const cOK=cg.filter(d=>d.ok).map(d=>d.rt), iOK=ic.filter(d=>d.ok).map(d=>d.rt);
+  const mC=cOK.length?mean(cOK):0, mI=iOK.length?mean(iOK):0;
+  const pooled=sd(cOK.concat(iOK));
+  const D=pooled?(mI-mC)/pooled:0;
+
+  $("means").innerHTML=
+    "<p style='margin:0 0 6px'><strong>Young + good with technology:</strong> "+Math.round(mC)+" ms average</p>"+
+    "<p style='margin:0'><strong>Older + good with technology:</strong> "+Math.round(mI)+" ms average</p>";
+  $("effect").textContent="IAT effect (D) = "+(D>0?"+":"")+D.toFixed(2)+"  ("+Math.round(mI-mC)+" ms difference)";
+
+  let txt;
+  const a=Math.abs(D), size=a<0.35?"slight":a<0.65?"moderate":"strong";
+  if(a<0.15) txt="There was no reliable difference between the two pairings in this run.";
+  else if(D>0) txt="This is a "+size+" effect in the direction the stereotype predicts: responses were slower when older people shared a key with the technology-confident words.";
+  else txt="This is a "+size+" effect in the opposite direction: responses were slower when young people shared a key with the technology-confident words.";
+  $("interpretation").textContent=txt;
+
+  const er=a2=>a2.length?(100*a2.filter(d=>!d.ok).length/a2.length).toFixed(1)+"%":"—";
+  $("accuracy").innerHTML="<table><thead><tr><th>Measure</th><th class='n'>Young + good</th><th class='n'>Older + good</th></tr></thead><tbody>"+
+    "<tr><td>Scored trials</td><td class='n'>"+cg.length+"</td><td class='n'>"+ic.length+"</td></tr>"+
+    "<tr><td>Errors</td><td class='n'>"+(cg.length-cOK.length)+"</td><td class='n'>"+(ic.length-iOK.length)+"</td></tr>"+
+    "<tr><td>Error rate</td><td class='n'>"+er(cg)+"</td><td class='n'>"+er(ic)+"</td></tr>"+
+    "<tr><td>Mean RT, correct only</td><td class='n'>"+Math.round(mC)+" ms</td><td class='n'>"+Math.round(mI)+" ms</td></tr>"+
+    "<tr><td>SD of RT</td><td class='n'>"+Math.round(sd(cOK))+" ms</td><td class='n'>"+Math.round(sd(iOK))+" ms</td></tr>"+
+    "</tbody></table>";
+
+  $("trialRows").innerHTML=allData.map(d=>
+    "<tr><td class='n'>"+d.n+"</td><td><small>"+d.stage.replace(/ — .*/,"")+(d.scored?" scored":" practice")+"</small></td>"+
+    "<td>"+d.stim+"</td><td>"+d.correct+"</td><td style='color:"+(d.ok?"#1f7a4d":"#b42318")+"'>"+d.pressed+"</td>"+
+    "<td class='n'>"+d.rt+"</td></tr>").join("");
+
+  drawChart(mC,mI);
+}
+
+function drawChart(mC,mI){
+  const c=$("chart"), x=c.getContext("2d");
+  const W=c.width,H=c.height;
+  x.clearRect(0,0,W,H);
+  const top=30,bottom=H-54,maxV=Math.max(mC,mI,1)*1.2;
+  x.strokeStyle="#d8dee8";x.lineWidth=1;
+  for(let g=0;g<=4;g++){
+    const y=bottom-(bottom-top)*g/4;
+    x.beginPath();x.moveTo(60,y);x.lineTo(W-20,y);x.stroke();
+    x.fillStyle="#7a8496";x.font="12px system-ui";x.textAlign="right";
+    x.fillText(Math.round(maxV*g/4)+"",54,y+4);
+  }
+  const bars=[{v:mC,c:"#4868a6",l:"Young + good"},{v:mI,c:"#c2672f",l:"Older + good"}];
+  const bw=110, gap=90, x0=60+gap;
+  bars.forEach((b,i)=>{
+    const h=(bottom-top)*(b.v/maxV), bx=x0+i*(bw+gap);
+    x.fillStyle=b.c;x.fillRect(bx,bottom-h,bw,h);
+    x.fillStyle="#1a1f2b";x.font="600 13px system-ui";x.textAlign="center";
+    x.fillText(Math.round(b.v)+" ms",bx+bw/2,bottom-h-8);
+    x.fillStyle="#5b6475";x.font="12px system-ui";
+    x.fillText(b.l,bx+bw/2,bottom+18);
+    x.fillText("technology",bx+bw/2,bottom+34);
+  });
+  x.fillStyle="#7a8496";x.font="12px system-ui";x.textAlign="left";
+  x.fillText("Mean response time, correct scored trials (ms)",60,16);
+}
+
+function showCsv(){
+  const head="trial,stage,condition,scored,item,correct_key,pressed_key,correct,rt_ms";
+  const rows=allData.map(d=>[d.n,'"'+d.stage+'"',d.cond||"",d.scored?1:0,'"'+d.stim+'"',d.correct,d.pressed,d.ok?1:0,d.rt].join(","));
+  const box=$("csv");
+  box.value=head+"\n"+rows.join("\n");
+  box.classList.remove("hidden");
+  box.focus();box.select();
+}
+
+$("start").addEventListener("click",begin);
+$("continue").addEventListener("click",startStage);
+$("restart").addEventListener("click",()=>{$("results").classList.add("hidden");$("intro").classList.remove("hidden");$("prog").style.width="0%";window.scrollTo(0,0)});
+$("showCsv").addEventListener("click",showCsv);
+$("tapL").addEventListener("click",()=>respond("left"));
+$("tapR").addEventListener("click",()=>respond("right"));
+document.addEventListener("keydown",e=>{
+  if(!$("stageDone").classList.contains("hidden")){
+    if(e.code==="Space"){e.preventDefault();startStage()}
+    return;
+  }
+  if($("task").classList.contains("hidden"))return;
+  const k=e.key.toLowerCase();
+  if(k==="a"){e.preventDefault();respond("left")}
+  else if(k==="l"){e.preventDefault();respond("right")}
+});
+</script>
+</body>
+</html>
