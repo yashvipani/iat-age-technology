@@ -67,7 +67,7 @@ ul,ol{line-height:1.6}
 
 <h2>How to respond</h2>
 <p>Use the <strong>A</strong> key for the category shown on the left and the <strong>L</strong> key for the category shown on the right. Sort each item as quickly and as accurately as you can. On a phone or tablet, tap the two buttons below the item instead. If you answer incorrectly, a red X appears and you then press the correct key to move on.</p>
-<p>There are five stages and <strong>80 trials</strong> in total: 10 trials in each single-category stage, and 5 practice plus 20 scored trials in each combined stage. Press <strong>Space</strong> to move through the instruction screens.</p>
+<p>There are five stages and <strong>60 trials</strong> in total: 10 trials in each single-category stage, and 5 practice plus 10 scored trials in each combined stage. Press <strong>Space</strong> to move through the instruction screens.</p>
 
 <div class="panel">
 <strong>Stage order</strong>
@@ -99,7 +99,7 @@ ul,ol{line-height:1.6}
 
 <section id="results" class="hidden">
 <h1>Your Results</h1>
-<p>Only correct responses from the 20 scored trials in each combined stage are used in this simplified classroom score.</p>
+<p>Only correct responses from the 10 scored trials in each combined stage are used in this simplified classroom score.</p>
 <div class="panel">
 <div id="means"></div>
 <p class="result" id="effect"></p>
@@ -168,10 +168,10 @@ function buildStages(congFirst){
     {title:"Stage 1 of 5 — sorting age words",...t1,n:10,cond:null,scored:false},
     {title:"Stage 2 of 5 — sorting technology words",left:["good"],right:["bad"],n:10,cond:null,scored:false},
     {title:"Stage 3 of 5 — combined task (practice)",...c1,n:5,cond:first,scored:false},
-    {title:"Stage 3 of 5 — combined task",...c1,n:20,cond:first,scored:true},
+    {title:"Stage 3 of 5 — combined task",...c1,n:10,cond:first,scored:true},
     {title:"Stage 4 of 5 — age words, sides swapped",...t2,n:10,cond:null,scored:false},
     {title:"Stage 5 of 5 — reversed combined task (practice)",...c2,n:5,cond:second,scored:false},
-    {title:"Stage 5 of 5 — reversed combined task",...c2,n:20,cond:second,scored:true}
+    {title:"Stage 5 of 5 — reversed combined task",...c2,n:10,cond:second,scored:true}
   ];
 }
 
